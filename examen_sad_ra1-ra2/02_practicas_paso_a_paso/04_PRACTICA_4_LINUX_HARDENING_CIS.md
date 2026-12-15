@@ -96,6 +96,21 @@ ls -la /etc/sysctl.d/
 | `ls -la /etc/ssh/sshd_config.d/` | Que archivos `.conf` ya existen (ej. `50-cloud-init.conf`) | En OpenSSH gana el **primer** archivo por nombre. Si ves alguno que empiece por `00-`, pon el tuyo como `00-a-hardening.conf` para ganar tu |
 | `ls -la /etc/sysctl.d/` | Que archivos `.conf` ya existen (ej. `99-sysctl.conf`) | En `sysctl` gana el **ultimo** archivo por nombre. Si ya ves un `99-...`, pon el tuyo como `zz-hardening.conf` en el **Bloque 3** |
 
+#### Ejemplo rapido para decidir con `sudo --version` en 1 segundo:
+
+**Caso A (lo normal en Ubuntu 26.04+) -> NO pongas `99-sudo-log`:**
+```text
+sudo-rs 0.2.x
+```
+*(Si ves **`sudo-rs`**, saltate el paso de `Defaults logfile=...` en el Bloque 5 y lanza directo las reglas de `auditd`).*
+
+**Caso B (excepcion: Debian / Ubuntu 22-24 clasico) -> SI pon `99-sudo-log`:**
+```text
+Sudo version 1.9.15p5
+Sudoers policy plugin version 1.9.15p5
+```
+*(Si ves **`Sudo version`**, en el Bloque 5 puedes descomentar las 3 lineas de `/etc/sudoers.d/99-sudo-log` antes de cargar `auditd`).*
+
 ---
 
 ### Bloque 1: Bastionat del servei SSH (7 reglas)
