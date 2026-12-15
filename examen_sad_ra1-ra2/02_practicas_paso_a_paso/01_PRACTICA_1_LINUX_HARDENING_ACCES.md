@@ -238,6 +238,29 @@ sudo tail -n 25 /var/log/auth.log
 
 ---
 
+### Como ver y crear usuarios de prueba (`useradd` / `adduser`)
+
+Antes de probar bloqueos o contrasenas, necesitas saber con que usuario estas y crear uno de prueba aparte (para no bloquear tu cuenta principal):
+
+```bash
+# 1. Ver tu usuario actual y los usuarios con carpeta en el sistema:
+whoami              # Suele ser isard (o tu usuario principal)
+ls /home            # Lista los usuarios normales creados (ej. isard, usuari_prova)
+sudo faillock       # Sin --user: muestra todos los usuarios que tienen fallos registrados
+
+# 2. Crear usuario de prueba — Opcion A: con useradd (manual)
+sudo useradd -m -s /bin/bash usuari_prova   # -m crea /home/usuari_prova; -s le da terminal bash
+sudo passwd usuari_prova                    # Aqui te pide la clave (prueba primero una debil y luego una buena)
+
+# 3. Crear usuario de prueba — Opcion B: con adduser (mas rapido en Ubuntu/Debian)
+sudo adduser usuari_prova                   # Crea carpeta, shell y pide la contrasena todo seguido
+
+# 4. Borrar el usuario si quieres repetir la prueba desde cero:
+sudo userdel -r usuari_prova                # -r borra tambien su carpeta /home/usuari_prova
+```
+
+---
+
 ### Pruebas y Lliurables (Linux Server)
 
 > **Orden seguro:** Verifica primero los archivos con `grep`, luego prueba la clave debil, y **al final del todo** provoca el bloqueo por SSH contra un usuario de prueba.
