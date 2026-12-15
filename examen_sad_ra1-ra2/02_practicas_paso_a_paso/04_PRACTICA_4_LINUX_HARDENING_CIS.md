@@ -79,14 +79,22 @@ Apliqueu i documenteu **25 regles del CIS Benchmark Level 1** distribuïdes en e
 ## 3. Explicacion y solucion paso a paso (Linux Server)
 
 ### Paso 0: Comprobacion rapida antes de empezar
-Ejecuta esto para ver que tienes en la VM:
+
+Este paso **no configura nada**; es solo un chequeo de 10 segundos para saber que hay en la maquina virtual del examen y evitar 3 errores tontos que rompen los bloques siguientes:
+
 ```bash
 cat /etc/os-release | grep -E "^(NAME|VERSION)="
 sudo --version | head -n 2
 ls -la /etc/ssh/sshd_config.d/
 ls -la /etc/sysctl.d/
 ```
-* **Para que sirve:** si `sudo --version` dice **`sudo-rs`** (Ubuntu 26.04+), no debes poner `Defaults logfile="/var/log/sudo.log"` en `/etc/sudoers.d/` porque `sudo-rs` no lo soporta y rompe `sudo`. Ademas ves si ya hay archivos en `sshd_config.d/` o `sysctl.d/` que puedan pisar los tuyos.
+
+| Comando | Que miras en pantalla | Que haces en el examen |
+| :--- | :--- | :--- |
+| `cat /etc/os-release...` | Si es Ubuntu 22/24/26 o Debian | Solo para saber la version que te ha tocado |
+| `sudo --version` | Si pone `Sudo version` (normal) o **`sudo-rs`** (Ubuntu 26.04+) | Si pone `sudo-rs`, en el **Bloque 5** NO pongas `Defaults logfile=...` porque rompe `sudo` (el `if` del script ya lo salta solo) |
+| `ls -la /etc/ssh/sshd_config.d/` | Que archivos `.conf` ya existen (ej. `50-cloud-init.conf`) | En OpenSSH gana el **primer** archivo por nombre. Si ves alguno que empiece por `00-`, pon el tuyo como `00-a-hardening.conf` para ganar tu |
+| `ls -la /etc/sysctl.d/` | Que archivos `.conf` ya existen (ej. `99-sysctl.conf`) | En `sysctl` gana el **ultimo** archivo por nombre. Si ya ves un `99-...`, pon el tuyo como `zz-hardening.conf` en el **Bloque 3** |
 
 ---
 
