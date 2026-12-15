@@ -84,8 +84,9 @@ Busca estas directivas y dejalas asi (quita `#` si estan comentadas):
 ```text
 PASS_MAX_DAYS   90
 PASS_MIN_DAYS   2
-PASS_WARN_AGE   7    # Dias de aviso antes de que caduque la clave (viene en 7 por defecto)
+PASS_WARN_AGE   7
 ```
+*(Que es `PASS_WARN_AGE 7`: los dias de aviso antes de que caduque la clave; ya viene en `7` por defecto, no suele hacer falta tocarlo).*
 *(En `nano`: guardar con `Ctrl + O`, `Enter`, y salir con `Ctrl + X`.)*
 
 Si el examen pide aplicarlo tambien a un usuario **que ya existe**:
@@ -140,10 +141,10 @@ password        requisite                       pam_pwquality.so retry=3
 password        [success=1 default=ignore]      pam_unix.so obscure yescrypt
 ```
 
-**DESPUES (con la linea anadida):**
+**DESPUES (anadiendo `pam_pwhistory.so` justo encima de `pam_unix.so`):**
 ```text
 password        requisite                       pam_pwquality.so retry=3
-password        requisite                       pam_pwhistory.so remember=3 use_authtok   # <-- ANADIDA
+password        requisite                       pam_pwhistory.so remember=3 use_authtok
 password        [success=1 default=ignore]      pam_unix.so obscure yescrypt
 ```
 
@@ -179,15 +180,16 @@ auth    requisite                       pam_deny.so
 auth    required                        pam_permit.so
 ```
 
-**DESPUES (rodeando `pam_unix.so`):**
+**DESPUES (rodeando `pam_unix.so` con 1 linea encima y 2 debajo):**
 ```text
-auth    required                        pam_faillock.so preauth       # <-- ANADIDA (encima)
+auth    required                        pam_faillock.so preauth
 auth    [success=1 default=ignore]      pam_unix.so nullok
-auth    [default=die]                   pam_faillock.so authfail      # <-- ANADIDA (debajo)
-auth    sufficient                      pam_faillock.so authsucc      # <-- ANADIDA (debajo)
+auth    [default=die]                   pam_faillock.so authfail
+auth    sufficient                      pam_faillock.so authsucc
 auth    requisite                       pam_deny.so
 auth    required                        pam_permit.so
 ```
+*(No copies comentarios con `#` al final de las lineas de PAM porque PAM no los admite en la misma linea).*
 **Que hace cada linea (de arriba a abajo):**
 1. `preauth`: antes de validar la clave, mira si el usuario ya esta bloqueado. Si lo esta, corta el paso aqui mismo.
 2. `pam_unix.so`: comprueba si la contrasena tecleada es correcta. Si acierta (`success=1`), salta la linea siguiente (`authfail`) y va directo a `authsucc`.
@@ -206,9 +208,9 @@ account requisite                                               pam_deny.so
 account required                                                pam_permit.so
 ```
 
-**DESPUES (anadiendo `pam_faillock.so` arriba):**
+**DESPUES (anadiendo `pam_faillock.so` arriba del todo):**
 ```text
-account required                                                pam_faillock.so   # <-- ANADIDA
+account required                                                pam_faillock.so
 account [success=1 new_authtok_reqd=done default=ignore]        pam_unix.so
 account requisite                                               pam_deny.so
 account required                                                pam_permit.so
