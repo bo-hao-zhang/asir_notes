@@ -14,6 +14,10 @@ Documentos pensados para tener abiertos durante el examen practico, separados po
 Desarrollo explicado desde cero con contexto, enunciado literal y resolucion detallada:
 * [01_PRACTICA_1_WINDOWS_HARDENING_ACCES.md](02_practicas_paso_a_paso/01_PRACTICA_1_WINDOWS_HARDENING_ACCES.md) — Practica 1 (`RA1-A1`) Windows Server: Hardening d'acces.
 * [01_PRACTICA_1_LINUX_HARDENING_ACCES.md](02_practicas_paso_a_paso/01_PRACTICA_1_LINUX_HARDENING_ACCES.md) — Practica 1 (`RA1-A1`) Linux Server: Hardening d'acces.
+* [02_PRACTICA_2_WINDOWS_CRIPTOGRAFIA.md](02_practicas_paso_a_paso/02_PRACTICA_2_WINDOWS_CRIPTOGRAFIA.md) — Practica 2 (`RA1-A3`) Windows Server: Criptografia (SHA-256, VeraCrypt y BitLocker).
+* [02_PRACTICA_2_LINUX_CRIPTOGRAFIA.md](02_practicas_paso_a_paso/02_PRACTICA_2_LINUX_CRIPTOGRAFIA.md) — Practica 2 (`RA1-A3`) Linux Server: Criptografia (SHA-256, GPG, LUKS y Apache HTTPS/TLS).
+* [03_PRACTICA_3_WINDOWS_HARDENING_CIS.md](02_practicas_paso_a_paso/03_PRACTICA_3_WINDOWS_HARDENING_CIS.md) — Practica 3 (`RA2-A1`) Windows Server: Hardening (25 reglas CIS).
+* [04_PRACTICA_4_LINUX_HARDENING_CIS.md](02_practicas_paso_a_paso/04_PRACTICA_4_LINUX_HARDENING_CIS.md) — Practica 4 (`RA2-A2`) Linux Server: Hardening (25 reglas CIS + Lynis).
 * [MANUAL_PRACTICAS_HECHAS_1_A_4.md](02_practicas_paso_a_paso/MANUAL_PRACTICAS_HECHAS_1_A_4.md) — Resumen de las 4 practicas entregadas (`RA1-A1`, `RA1-A3`, `RA2-A1`, `RA2-A2`).
 
 ### 3. Teoria (`03_teoria/`)
