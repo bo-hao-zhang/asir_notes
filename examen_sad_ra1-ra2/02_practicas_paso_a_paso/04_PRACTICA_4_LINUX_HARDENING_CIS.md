@@ -329,12 +329,28 @@ cat /etc/apt/apt.conf.d/20auto-upgrades
    sudo lynis audit system
    ```
    * **Nota de examen:** `CIS 1.4.2` protege el archivo `/boot/grub/grub.cfg` para que usuarios locales no lo lean ni lo editen, pero no pone contrasena al menu de arranque (`CIS 1.4.1`). Por eso es normal que el *Hardening Index* de Lynis **se quede igual** (porque siguen pendientes mejoras como contrasena de GRUB, antimalware o IDS).
-   * **Por si el examen pide ADEMAS `CIS 1.4.1` (contrasena en GRUB):**
+   * **Opcional — Solo si el examen pide ADEMAS `CIS 1.4.1` (poner contrasena al menu de arranque GRUB):**
+     *(En la practica normal no hizo falta; sirve para que nadie pueda editar el arranque al encender el PC).*
+
+     **Paso 1:** Genera el hash de la contrasena:
      ```bash
-     grub-mkpasswd-pbkdf2   # Escribe la clave y copia la linea grub.pbkdf2.sha512...
-     # Anade al final de /etc/grub.d/40_custom:
-     #   set superusers="root"
-     #   password_pbkdf2 root PEGA_EL_HASH_AQUI
+     grub-mkpasswd-pbkdf2
+     ```
+     Te pedira escribir la contrasena dos veces y soltara una linea larga que empieza por `grub.pbkdf2.sha512.10000...`. **Copia toda esa cadena `grub.pbkdf2.sha512...`**.
+
+     **Paso 2:** Abre el archivo de configuracion de GRUB:
+     ```bash
+     sudo nano /etc/grub.d/40_custom
+     ```
+     Baja al final del archivo y pega estas **2 lineas** (sustituyendo `PEGA_EL_HASH_AQUI` por lo que copiaste en el Paso 1):
+     ```text
+     set superusers="root"
+     password_pbkdf2 root PEGA_EL_HASH_AQUI
+     ```
+     Guarda y sal (`Ctrl + O`, `Enter`, `Ctrl + X`).
+
+     **Paso 3:** Aplica el cambio a GRUB:
+     ```bash
      sudo update-grub
      ```
 
