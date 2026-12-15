@@ -31,7 +31,7 @@ Tener buenas contrasenas (Practica 1) no basta si el servidor deja puertas abier
 *Nota: Totes les rutes de polítiques parteixen de `Configuració de l'equip > Directives > Configuració de Windows` (en `gpmc.msc`) o directament `Configuració de l'equip > Configuració de Windows` (en `gpedit.msc`).*
 
 ### Tasca 1: Bloc 1 - Assignació de drets d'usuari (*User Rights Assignment*)
-*Ruta base: `... > Configuració de seguretat > Directives locals > Assignació de drets d'usuari`*
+*Ruta base completa en `gpedit.msc` (`Directives` después de `Configuració de l'equip` si es `gpmc.msc`):* `Configuració de l'equip > Configuració de Windows > Configuració de seguretat > Directives locals > Assignació de drets d'usuari` *(en inglés: `Computer Configuration > Windows Settings > Security Settings > Local Policies > User Rights Assignment`)*
 1. `Access this computer from the network`: Només Administradors, Usuaris autentificats.
 2. `Allow log on locally`: Només Administradors. *(Impedeix que usuaris estàndard iniciïn sessió física al servidor).*
 3. `Allow log on through Remote Desktop Services`: Administradors, i un grup creat per tu anomenat `Admins_Remots` (afegeix el teu usuari aquí).
@@ -40,7 +40,7 @@ Tener buenas contrasenas (Practica 1) no basta si el servidor deja puertas abier
 6. `Debug programs`: Només Administradors. *(Protecció contra eines tipus Mimikatz).*
 
 ### Tasca 2: Bloc 2 - Opcions de seguretat (*Security Options*)
-*Ruta base: `... > Configuració de seguretat > Directives locals > Opcions de seguretat`*
+*Ruta base completa en `gpedit.msc` (`Directives` después de `Configuració de l'equip` si es `gpmc.msc`):* `Configuració de l'equip > Configuració de Windows > Configuració de seguretat > Directives locals > Opcions de seguretat` *(en inglés: `Computer Configuration > Windows Settings > Security Settings > Local Policies > Security Options`)*
 7. `Accounts: Guest account status`: Deshabilitada.
 8. `Accounts: Rename administrator account`: Canvia a un altre nom (ex. `Admin_Sec`).
 9. `Interactive logon: Do not display last user name`: Habilitada.
@@ -49,10 +49,10 @@ Tener buenas contrasenas (Practica 1) no basta si el servidor deja puertas abier
 12. `Microsoft network server: Digitally sign communications (always)`: Habilitada.
 13. `Network access: Do not allow anonymous enumeration of SAM accounts and shares`: Habilitada.
 14. `Network security: LAN Manager authentication level`: Enviar només respostes NTLMv2. Rebutjar LM i NTLM.
-15. `User Account Control: Behavior of the elevation prompt for administrators...`: Demanar credencials a l'escriptori segur.
+15. `User Account Control: Behavior of the elevation prompt for administrators in Admin Approval Mode`: Demanar credencials a l'escriptori segur.
 
 ### Tasca 3: Bloc 3 - Configuració d'Auditoria Avançada (*Advanced Audit Policy*)
-*Ruta base: `... > Configuració de seguretat > Configuració de directiva d'auditoria avançada > Directives d'auditoria del sistema`*
+*Ruta base completa en `gpedit.msc` (`Directives` después de `Configuració de l'equip` si es `gpmc.msc`):* `Configuració de l'equip > Configuració de Windows > Configuració de seguretat > Configuració de directiva d'auditoria avançada > Directives d'auditoria del sistema` *(en inglés: `Computer Configuration > Windows Settings > Security Settings > Advanced Audit Policy Configuration > System Audit Policies - Local Group Policy Object`)*
 16. `Account Logon > Audit Credential Validation`: Èxit i Error.
 17. `Account Management > Audit User Account Management`: Èxit i Error.
 18. `Logon/Logoff > Audit Logon`: Èxit i Error.
