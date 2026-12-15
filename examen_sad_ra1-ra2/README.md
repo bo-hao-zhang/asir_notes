@@ -12,7 +12,8 @@ Documentos pensados para tener abiertos durante el examen practico, separados po
 
 ### 2. Practicas paso a paso (`02_practicas_paso_a_paso/`)
 Desarrollo explicado desde cero con contexto, enunciado literal y resolucion detallada:
-* [01_PRACTICA_1_HARDENING_ACCES.md](02_practicas_paso_a_paso/01_PRACTICA_1_HARDENING_ACCES.md) — Practica 1 (`RA1-A1`): Hardening d'acces en Windows y Linux.
+* [01_PRACTICA_1_WINDOWS_HARDENING_ACCES.md](02_practicas_paso_a_paso/01_PRACTICA_1_WINDOWS_HARDENING_ACCES.md) — Practica 1 (`RA1-A1`) Windows Server: Hardening d'acces.
+* [01_PRACTICA_1_LINUX_HARDENING_ACCES.md](02_practicas_paso_a_paso/01_PRACTICA_1_LINUX_HARDENING_ACCES.md) — Practica 1 (`RA1-A1`) Linux Server: Hardening d'acces.
 * [MANUAL_PRACTICAS_HECHAS_1_A_4.md](02_practicas_paso_a_paso/MANUAL_PRACTICAS_HECHAS_1_A_4.md) — Resumen de las 4 practicas entregadas (`RA1-A1`, `RA1-A3`, `RA2-A1`, `RA2-A2`).
 
 ### 3. Teoria (`03_teoria/`)
