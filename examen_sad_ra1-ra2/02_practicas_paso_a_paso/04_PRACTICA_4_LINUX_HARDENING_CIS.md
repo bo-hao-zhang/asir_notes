@@ -245,12 +245,15 @@ grep -q "umask 027" /etc/bash.bashrc || echo "umask 027" | sudo tee -a /etc/bash
 sudo apt install -y auditd audispd-plugins
 sudo systemctl enable --now auditd
 
-# 5.2 Log de sudo (solo si NO es sudo-rs; en Ubuntu 26.04+ sudo-rs no lo soporta)
-if ! sudo --version | grep -qi "sudo-rs"; then
-  echo 'Defaults logfile="/var/log/sudo.log"' | sudo tee /etc/sudoers.d/99-sudo-log > /dev/null
-  sudo chmod 440 /etc/sudoers.d/99-sudo-log
-  sudo visudo -c
-fi
+# 5.2 Log de sudo (POR DEFECTO NO SE PONE en Ubuntu 26.04+ porque usa sudo-rs!)
+# En tu practica real de clase (Ubuntu 26.04) se tuvo que quitar porque sudo-rs daba error:
+# "unknown setting: 'logfile'". Por defecto dejalo SIN poner.
+# SOLO si en el Paso 0 viste que sudo --version NO dice "sudo-rs" (Debian 13 / Ubuntu 22-24),
+# puedes quitar el "#" de las 3 lineas siguientes:
+#   echo 'Defaults logfile="/var/log/sudo.log"' | sudo tee /etc/sudoers.d/99-sudo-log > /dev/null
+#   sudo chmod 440 /etc/sudoers.d/99-sudo-log
+#   sudo visudo -c
+# (Si alguna vez lo pones y da error al usar sudo, borralo al instante con: sudo rm -f /etc/sudoers.d/99-sudo-log)
 
 # Reglas auditd para vigilar sudoers, sudo.log y ejecucion de sudo/su
 sudo tee /etc/audit/rules.d/99-hardening.rules > /dev/null << 'EOF'
@@ -336,5 +339,5 @@ cat /etc/apt/apt.conf.d/20auto-upgrades
 1. **Activar `ufw enable` sin haber ejecutado `ufw allow OpenSSH` antes:** pierdes SSH al instante (se arregla entrando por consola VNC de IsardVDI).
 2. **Poner `AllowGroups sshusers` antes de meter a tu usuario en `sshusers`:** no podras volver a conectarte por SSH.
 3. **Nombrar mal los archivos de `sshd_config.d` o `sysctl.d`:** en SSH gana el primero (`00-hardening.conf`), pero en `sysctl` gana el ultimo (`99-hardening.conf` o `zz-hardening.conf`). Comprueba siempre con `sudo sshd -T` y `sudo sysctl ...`.
-4. **Poner `Defaults logfile="/var/log/sudo.log"` cuando la distro usa `sudo-rs`:** rompe el comando `sudo`. Comprueba primero con `sudo --version`.
+4. **NO poner `Defaults logfile="/var/log/sudo.log"` por defecto (Ubuntu 26.04+ / `sudo-rs`):** en tu practica real de IsardVDI (Ubuntu 26.04) NO se pudo poner porque `sudo-rs` no lo soporta y da error `unknown setting: 'logfile'`. Por defecto **saltate este archivo** (solo se pondria en `sudo` clasico como Debian 13 / Ubuntu 22-24). Si llegaras a crearlo y rompe `sudo`, borralo con `sudo rm -f /etc/sudoers.d/99-sudo-log`.
 5. **Olvidar `sudo reboot` al final:** si no reinicias, no demuestras que las reglas de firewall, servicios, `sysctl` y `auditd` sobreviven a un reinicio.
