@@ -133,26 +133,52 @@ Sin auditoria activada, si bloquean una cuenta nadie sabe desde que IP paso ni a
 
 ### Pruebas y Lliurables (Windows Server)
 
-> **Regla de oro:** Haz estas pruebas **al final**, cuando ya tengas configuradas las politicas.
+> **Regla de oro:** Haz estas pruebas **al final**, cuando ya tengas configuradas las politicas y ejecutado `gpupdate /force`.
 
 1. **Lliurable 1 (Configuracion aplicada):**
-   * Abre `secpol.msc` en `Password Policy` y `Account Lockout Policy` y verifica que los numeros coinciden con el enunciado.
-2. **Lliurable 2 (Error por contrasena debil):**
-   * Pulsa `Win + R` -> `compmgmt.msc` -> `Local Users and Groups` > `Users`.
-   * Clic derecho > **New User...** -> nombre `usuari_prova`, contrasena `1234`.
-   * Debe saltar la ventana de error indicando que no cumple los requisitos de politica de contrasena.
-3. **Lliurable 3 (Bloqueo de cuenta):**
-   * Crea `usuari_prova` con una clave valida (ej. `Segura2026!`) y **desmarca** *"User must change password at next logon"*.
-   * Cierra sesion o bloquea pantalla (`Win + L`), elige `usuari_prova` y falla la clave **3 veces**.
-   * Al 4o intento saldra el mensaje: *"The referenced account is currently locked out and may not be logged on to."* (*"Compte referenciat bloquejat"*).
-4. **Lliurable 4 (Visor de Eventos):**
-   * Entra de nuevo como Administrador.
-   * Pulsa `Win + R` -> `eventvwr.msc` -> `Windows Logs` > `Security`.
-   * En el panel derecho pulsa **Filter Current Log** y filtra por:
-     * **`4625`:** *An account failed to log on* (cada fallo previo al bloqueo; veras `usuari_prova`).
-     * **`4740`:** *A user account was locked out* (confirma el bloqueo exacto).
-5. **Si necesitas desbloquear manualmente la cuenta:**
-   * En `compmgmt.msc` > `Users` > doble clic en `usuari_prova` > desmarca *Account is locked out*, o en PowerShell Admin:
+   * Abre `secpol.msc` (`Win + R` -> `secpol.msc`), entra en `Account Policies` > `Password Policy` y `Account Lockout Policy`, y verifica que los numeros coinciden con el enunciado.
+
+2. **Lliurable 2 (Crear usuario con clave debil y ver el error):**
+   1. Pulsa `Win + R` dentro de la VM, escribe `compmgmt.msc` y pulsa **Enter**.
+   2. En el panel izquierdo despliega: `System Tools` > `Local Users and Groups` > haz clic en **`Users`**.
+   3. En el panel central (donde ves `Administrator`, `Guest`...), haz **clic derecho en un hueco blanco** > **New User...**.
+   4. Rellena:
+      * `User name`: `usuari_prova`
+      * `Password`: `1234`
+      * `Confirm password`: `1234`
+   5. Pulsa **Create**.
+   6. Saltara una ventana de error diciendo que la contrasena no cumple los requisitos de longitud/complejidad/historial. **Haz captura** si te la piden y pulsa **OK** en el aviso (deja abierta la ventana *New User* para el paso siguiente).
+
+3. **Lliurable 3 (Crear usuario valido, salir de sesion y provocar el bloqueo):**
+   1. **Crear el usuario valido:** En esa misma ventana *New User* (o abriendola de nuevo con clic derecho > *New User...*):
+      * `User name`: `usuari_prova`
+      * `Password`: `Segura2026!` (cumple longitud >= 10, mayuscula, minuscula, numero y simbolo)
+      * `Confirm password`: `Segura2026!`
+      * **IMPORTANTE:** **Desmarca** la casilla **`User must change password at next logon`** (si la dejas marcada, al iniciar sesion te obligaria a cambiar la clave primero y te lia la prueba).
+      * Pulsa **Create** y luego **Close**. Comprueba en la lista de `Users` que ya aparece `usuari_prova`.
+   2. **Como salir de tu cuenta de Administrator en IsardVDI:**
+      * **NO pulses `Win + L` en tu teclado fisico**, porque eso bloquea tu ordenador personal, no la maquina virtual.
+      * Dentro de la VM, haz clic en el boton **Inicio (Windows)** abajo a la izquierda -> haz clic en el **icono del usuario (`Administrator`)** -> pulsa **Sign out** *(Cerrar sesion)*.
+      * *(Alternativa si usas barra superior de IsardVDI: pulsa el boton de enviar `Ctrl + Alt + Del` a la VM y elige **Sign out**).*
+   3. **Provocar los 3 fallos de contrasena:**
+      * Volveras a la pantalla de inicio de sesion de Windows Server.
+      * Abajo a la izquierda haz clic en **`usuari_prova`** (si solo ves `Administrator`, pulsa **Other user** y escribe `usuari_prova`).
+      * Escribe una clave **falsa** a proposito (por ejemplo `error1`) y pulsa **Enter** -> saldra *"The user name or password is incorrect"* -> pulsa **OK**.
+      * Repitelo **3 veces seguidas** en total (`error1`, `error2`, `error3`). Al llegar al 3o fallo, Windows bloquea la cuenta.
+   4. **Ver el bloqueo en el 4o intento:**
+      * Intenta entrar una **4a vez** (da igual si pones `error4` o la buena `Segura2026!`).
+      * Ahora ya NO dice clave incorrecta, sino: *"The referenced account is currently locked out and may not be logged on to."* (*"Compte referenciat bloquejat"*). Haz captura aqui si te la piden.
+
+4. **Lliurable 4 (Volver a entrar como Administrador y revisar `4625` / `4740`):**
+   1. Pulsa **OK** en el aviso de cuenta bloqueada -> abajo a la izquierda elige **`Administrator`** (o **Other user** -> `Administrator`) y pon tu contrasena de Administrador para volver al escritorio.
+   2. Pulsa `Win + R`, escribe `eventvwr.msc` y pulsa **Enter**.
+   3. En el panel izquierdo despliega **Windows Logs** y haz clic en **Security**.
+   4. En el panel derecho (*Actions*) haz clic en **Filter Current Log...** -> en el cuadro `<All Event IDs>` escribe `4625, 4740` -> pulsa **OK**.
+   5. Haz clic en el evento **`4625`** mas reciente y mira el panel inferior: veras `Account Name: usuari_prova` y el motivo del fallo previo al bloqueo. El **`4740`** confirma el momento exacto en que se bloqueo la cuenta.
+
+5. **Si necesitas desbloquear manualmente la cuenta despues de probar:**
+   * En `compmgmt.msc` > `Local Users and Groups` > `Users` > doble clic en `usuari_prova` > desmarca la casilla **`Account is locked out`** > **OK**.
+   * O directamente en PowerShell como Administrador:
      ```powershell
      Unlock-LocalUser -Name "usuari_prova"
      ```
