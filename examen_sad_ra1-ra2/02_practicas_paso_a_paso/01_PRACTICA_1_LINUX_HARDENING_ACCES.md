@@ -84,7 +84,7 @@ Busca estas directivas y dejalas asi (quita `#` si estan comentadas):
 ```text
 PASS_MAX_DAYS   90
 PASS_MIN_DAYS   2
-PASS_WARN_AGE   7
+PASS_WARN_AGE   7    # Dias de aviso antes de que caduque la clave (viene en 7 por defecto)
 ```
 *(En `nano`: guardar con `Ctrl + O`, `Enter`, y salir con `Ctrl + X`.)*
 
@@ -132,9 +132,19 @@ grep pam_pwquality /etc/pam.d/common-password
 ```bash
 sudo nano /etc/pam.d/common-password
 ```
-Justo **ENCIMA** de la linea de `pam_unix.so`, anade:
+Justo **ENCIMA** de la linea de `pam_unix.so`, anade la linea marcada:
+
+**ANTES (como viene de fabrica):**
 ```text
-password        requisite                       pam_pwhistory.so remember=3 use_authtok
+password        requisite                       pam_pwquality.so retry=3
+password        [success=1 default=ignore]      pam_unix.so obscure yescrypt
+```
+
+**DESPUES (con la linea anadida):**
+```text
+password        requisite                       pam_pwquality.so retry=3
+password        requisite                       pam_pwhistory.so remember=3 use_authtok   # <-- ANADIDA
+password        [success=1 default=ignore]      pam_unix.so obscure yescrypt
 ```
 
 ---
@@ -160,12 +170,23 @@ fail_interval = 900
 ```bash
 sudo nano /etc/pam.d/common-auth
 ```
-Rodea la linea de `pam_unix.so` exactamente en este orden:
+Cuando abras el archivo veras que ya existe la linea de `pam_unix.so`. Tienes que poner **1 linea encima** y **2 lineas debajo** de ella, dejandolo asi:
+
+**ANTES (como viene de fabrica):**
 ```text
-auth    required                        pam_faillock.so preauth
 auth    [success=1 default=ignore]      pam_unix.so nullok
-auth    [default=die]                   pam_faillock.so authfail
-auth    sufficient                      pam_faillock.so authsucc
+auth    requisite                       pam_deny.so
+auth    required                        pam_permit.so
+```
+
+**DESPUES (rodeando `pam_unix.so`):**
+```text
+auth    required                        pam_faillock.so preauth       # <-- ANADIDA (encima)
+auth    [success=1 default=ignore]      pam_unix.so nullok
+auth    [default=die]                   pam_faillock.so authfail      # <-- ANADIDA (debajo)
+auth    sufficient                      pam_faillock.so authsucc      # <-- ANADIDA (debajo)
+auth    requisite                       pam_deny.so
+auth    required                        pam_permit.so
 ```
 **Que hace cada linea (de arriba a abajo):**
 1. `preauth`: antes de validar la clave, mira si el usuario ya esta bloqueado. Si lo esta, corta el paso aqui mismo.
@@ -177,9 +198,20 @@ auth    sufficient                      pam_faillock.so authsucc
 ```bash
 sudo nano /etc/pam.d/common-account
 ```
-Anade al principio del bloque `account`:
+
+**ANTES (como viene de fabrica):**
 ```text
-account required                        pam_faillock.so
+account [success=1 new_authtok_reqd=done default=ignore]        pam_unix.so
+account requisite                                               pam_deny.so
+account required                                                pam_permit.so
+```
+
+**DESPUES (anadiendo `pam_faillock.so` arriba):**
+```text
+account required                                                pam_faillock.so   # <-- ANADIDA
+account [success=1 new_authtok_reqd=done default=ignore]        pam_unix.so
+account requisite                                               pam_deny.so
+account required                                                pam_permit.so
 ```
 
 ---
