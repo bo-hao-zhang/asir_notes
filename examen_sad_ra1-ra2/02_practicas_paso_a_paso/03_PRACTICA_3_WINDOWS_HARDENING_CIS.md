@@ -31,43 +31,61 @@ Tener buenas contrasenas (Practica 1) no basta si el servidor deja puertas abier
 *Nota: Totes les rutes de polítiques parteixen de `Configuració de l'equip > Directives > Configuració de Windows` (en `gpmc.msc`) o directament `Configuració de l'equip > Configuració de Windows` (en `gpedit.msc`).*
 
 ### Tasca 1: Bloc 1 - Assignació de drets d'usuari (*User Rights Assignment*)
-*Ruta base completa en `gpedit.msc` (`Directives` después de `Configuració de l'equip` si es `gpmc.msc`):* `Configuració de l'equip > Configuració de Windows > Configuració de seguretat > Directives locals > Assignació de drets d'usuari` *(en inglés: `Computer Configuration > Windows Settings > Security Settings > Local Policies > User Rights Assignment`)*
-1. `Access this computer from the network`: Només Administradors, Usuaris autentificats.
-2. `Allow log on locally`: Només Administradors. *(Impedeix que usuaris estàndard iniciïn sessió física al servidor).*
-3. `Allow log on through Remote Desktop Services`: Administradors, i un grup creat per tu anomenat `Admins_Remots` (afegeix el teu usuari aquí).
-4. `Deny access to this computer from the network`: Convidats (`Guest`), Compte local (`Local account`). *(Bloqueja el moviment lateral).*
-5. `Deny log on as a batch job / service`: Convidats.
-6. `Debug programs`: Només Administradors. *(Protecció contra eines tipus Mimikatz).*
+
+* **Ruta en `gpedit.msc` (CA):** `Configuració de l'equip > Configuració de Windows > Configuració de seguretat > Directives locals > Assignació de drets d'usuari`
+* **Ruta en `gpedit.msc` (EN):** `Computer Configuration > Windows Settings > Security Settings > Local Policies > User Rights Assignment`
+
+| # | Directiva | Valor / Requisito |
+| :---: | :--- | :--- |
+| 1 | `Access this computer from the network` | Només Administradors, Usuaris autentificats |
+| 2 | `Allow log on locally` | Només Administradors *(impedeix sessió física a usuaris estàndard)* |
+| 3 | `Allow log on through Remote Desktop Services` | Administradors i grup `Admins_Remots` *(afegeix el teu usuari aquí)* |
+| 4 | `Deny access to this computer from the network` | Convidats (`Guest`), Compte local (`Local account`) *(bloqueja moviment lateral)* |
+| 5 | `Deny log on as a batch job / service` | Convidats |
+| 6 | `Debug programs` | Només Administradors *(protecció contra eines tipus Mimikatz)* |
 
 ### Tasca 2: Bloc 2 - Opcions de seguretat (*Security Options*)
-*Ruta base completa en `gpedit.msc` (`Directives` después de `Configuració de l'equip` si es `gpmc.msc`):* `Configuració de l'equip > Configuració de Windows > Configuració de seguretat > Directives locals > Opcions de seguretat` *(en inglés: `Computer Configuration > Windows Settings > Security Settings > Local Policies > Security Options`)*
-7. `Accounts: Guest account status`: Deshabilitada.
-8. `Accounts: Rename administrator account`: Canvia a un altre nom (ex. `Admin_Sec`).
-9. `Interactive logon: Do not display last user name`: Habilitada.
-10. `Interactive logon: Message text / title for users attempting to log on`: Afegeix un text legal d'advertència d'accés autoritzat.
-11. `Microsoft network client: Digitally sign communications (always)`: Habilitada.
-12. `Microsoft network server: Digitally sign communications (always)`: Habilitada.
-13. `Network access: Do not allow anonymous enumeration of SAM accounts and shares`: Habilitada.
-14. `Network security: LAN Manager authentication level`: Enviar només respostes NTLMv2. Rebutjar LM i NTLM.
-15. `User Account Control: Behavior of the elevation prompt for administrators in Admin Approval Mode`: Demanar credencials a l'escriptori segur.
+
+* **Ruta en `gpedit.msc` (CA):** `Configuració de l'equip > Configuració de Windows > Configuració de seguretat > Directives locals > Opcions de seguretat`
+* **Ruta en `gpedit.msc` (EN):** `Computer Configuration > Windows Settings > Security Settings > Local Policies > Security Options`
+
+| # | Directiva | Valor / Requisito |
+| :---: | :--- | :--- |
+| 7 | `Accounts: Guest account status` | Deshabilitada |
+| 8 | `Accounts: Rename administrator account` | Canvia a un altre nom (ex. `Admin_Sec`) |
+| 9 | `Interactive logon: Do not display last user name` | Habilitada |
+| 10 | `Interactive logon: Message text / title for users attempting to log on` | Afegeix un text legal d'advertència d'accés autoritzat |
+| 11 | `Microsoft network client: Digitally sign communications (always)` | Habilitada |
+| 12 | `Microsoft network server: Digitally sign communications (always)` | Habilitada |
+| 13 | `Network access: Do not allow anonymous enumeration of SAM accounts and shares` | Habilitada |
+| 14 | `Network security: LAN Manager authentication level` | Enviar només respostes NTLMv2. Rebutjar LM i NTLM |
+| 15 | `User Account Control: Behavior of the elevation prompt for administrators in Admin Approval Mode` | Demanar credencials a l'escriptori segur |
 
 ### Tasca 3: Bloc 3 - Configuració d'Auditoria Avançada (*Advanced Audit Policy*)
-*Ruta base completa en `gpedit.msc` (`Directives` después de `Configuració de l'equip` si es `gpmc.msc`):* `Configuració de l'equip > Configuració de Windows > Configuració de seguretat > Configuració de directiva d'auditoria avançada > Directives d'auditoria del sistema` *(en inglés: `Computer Configuration > Windows Settings > Security Settings > Advanced Audit Policy Configuration > System Audit Policies - Local Group Policy Object`)*
-16. `Account Logon > Audit Credential Validation`: Èxit i Error.
-17. `Account Management > Audit User Account Management`: Èxit i Error.
-18. `Logon/Logoff > Audit Logon`: Èxit i Error.
-19. `Detailed Tracking > Audit Process Creation`: Èxit.
-20. `Policy Change > Audit Audit Policy Change`: Èxit.
+
+* **Ruta en `gpedit.msc` (CA):** `Configuració de l'equip > Configuració de Windows > Configuració de seguretat > Configuració de directiva d'auditoria avançada > Directives d'auditoria del sistema`
+* **Ruta en `gpedit.msc` (EN):** `Computer Configuration > Windows Settings > Security Settings > Advanced Audit Policy Configuration > System Audit Policies - Local Group Policy Object`
+
+| # | Subcategoria | Valor / Requisito |
+| :---: | :--- | :--- |
+| 16 | `Account Logon > Audit Credential Validation` | Èxit i Error |
+| 17 | `Account Management > Audit User Account Management` | Èxit i Error |
+| 18 | `Logon/Logoff > Audit Logon` | Èxit i Error |
+| 19 | `Detailed Tracking > Audit Process Creation` | Èxit |
+| 20 | `Policy Change > Audit Audit Policy Change` | Èxit |
 
 *Prova d'auditoria: Un cop aplicat, provoca un error intencionat intentant iniciar sessió per RDP o localment amb una contrasenya incorrecta per generar un registre.*
 
 ### Tasca 4: Bloc 4 - Plantilles Administratives, Serveis i Tallafocs
-21. `Turn off Autoplay / Autorun`: Habilitada (Totes les unitats). `Plantilles administratives > Components de Windows > Directives de reproducció automàtica`.
-22. `Always install with elevated privileges`: Deshabilitada. `Plantilles administratives > Components de Windows > Windows Installer`.
-23. `Configure SMB v1 client/server`: Deshabilitada. *(Opcional via PowerShell si no hi ha plantilla).*
-24. `Include command line in process creation events`: Habilitada. `Plantilles administratives > Sistema > Auditoria de creació de processos`.
-25. `Windows Firewall: Domain / Private / Public`: Activat als 3 perfils (Bloquejar connexions entrants per defecte, incloent Ping ICMPv4 excepte si crees una regla explícita per la teva IP real a l'RDP).
-26. `Control de Serveis (services.msc)`: Localitza la "Cua d'impressió" (`Print Spooler`). Atura el servei i canvia el tipus d'inici a Desactivat per evitar vulnerabilitats tipus PrintNightmare.
+
+| # | Regla / Control | Valor / Ubicació |
+| :---: | :--- | :--- |
+| 21 | `Turn off Autoplay / Autorun` | Habilitada (Totes les unitats). `Plantilles administratives > Components de Windows > Directives de reproducció automàtica` |
+| 22 | `Always install with elevated privileges` | Deshabilitada. `Plantilles administratives > Components de Windows > Windows Installer` |
+| 23 | `Configure SMB v1 client/server` | Deshabilitada *(opcional via PowerShell si no hi ha plantilla)* |
+| 24 | `Include command line in process creation events` | Habilitada. `Plantilles administratives > Sistema > Auditoria de creació de processos` |
+| 25 | `Windows Firewall: Domain / Private / Public` | Activat als 3 perfils *(bloquejar entrades per defecte, incloent Ping ICMPv4 excepte regla explícita d'RDP)* |
+| 26 | `Control de Serveis (services.msc)` | Localitza la "Cua d'impressió" (`Print Spooler`), atura el servei i posa'l en `Desactivat` *(evita PrintNightmare)* |
 
 ### Lliurables
 * **Captures de configuració:** 1 captura representativa per a cadascuna de les 4 Tasques.
